@@ -1414,7 +1414,7 @@ goto :eof
   echo ^</xsl:stylesheet^> >> "%outfile%"
   @set sectionexit=
   @call :funcend %0
-goto :eof  
+goto :eof
 
 :iniline2var
 :: Description: Sets variables from one section
@@ -2071,6 +2071,22 @@ goto :eof
   @if defined info3 echo %green%Info: name = %name%%reset%
   @if defined info3 echo %green%Info: ext = %ext%%reset%
   @call :funcend %0
+goto :eof
+
+:numbvarlist
+set string=%~1
+set prefix=%~2
+set postfix=%~3
+set digits=%~4
+FOR %%s IN (%string%) DO call :numbvarlistsub 000%%s
+goto :eof
+
+:numbvarlistsub
+set numblong=%~1
+if '%digits%' == '2' set numb=%numblong:~-2%
+if '%digits%' == '3' set numb=%numblong:~-3%
+if '%digits%' == '4' set numb=%numblong:~-4%
+set %prefix%%numb%%postfix%=on
 goto :eof
 
 :regenerateif
