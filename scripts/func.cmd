@@ -232,9 +232,10 @@ goto :eof
   set curcommand=%~1
   set outfile=%~2
   set commandpath=%~3
+  set outext=%~x2
   if defined outfile call :checkdir "%outfile%"
   set basepath=%cd%
-  if exist "%outfile%" move /y "%outfile%" "%outfile%.prev"
+  if exist "%outfile%" if defined outext move /y "%outfile%" "%outfile%.prev"
   if not defined curcommand (
     echo missing curcommand 
     call :funcend %0
@@ -247,7 +248,7 @@ goto :eof
   @if defined info2 echo %cyan%%curcommand%%reset%
   call %curcommand%
   if defined commandpath popd
-  @if defined outfile call :funcendtest %0 
+  @if defined outfile call :funcendtest %0
   @if not defined outfile call :funcend %0
   goto :eof
 
@@ -386,21 +387,22 @@ goto :eof
 :: Uddated: 2018-11-03
   if defined fatal goto :eof
   @call :funcbegin %0 "'%~1' '%~2' '%~3'"
-  set fn1=%~nx1
+  set fn1=%~n1
   set fn2=%~nx2
   set fx2=%~x2
+  set fdp2=%~dp2
   set append=%~3
   set xcopy=%~4
   call :infile "%~1" %0
   call :inccount
   if defined append (
     set append=append
-	if defined info3 echo %green%Info: Using 'append' switch.%reset%
+    if defined info3 echo %green%Info: Using 'append' switch.%reset%
   )
   if defined xcopy if defined info3 echo %green%Info: Using xcopy.%reset%
   if not defined xcopy if defined info3 echo %green%Info: Using copy.%reset%
   call :outfile "%~2" "%projectpath%\output\copy-%fn1%.txt" %append%
-  call :checkdir "%outfile%
+  call :checkdir "%fdp2%
   if not exist "%infile%" call :fatal %0 "File to be copied does not exist" & goto :eof
   rem if not exist "%outfile%" copy nul "%outfile%"
   if defined append set curcommand=copy /A "%outfile%"+"%infile%" "%outfile%"
@@ -427,7 +429,7 @@ goto :eof
   call :infile "%~1" %0
   call :inccount
   call :outfile "%~2" "%projectpath%\output\copyif-%count%.txt"  
-  if exist "%infile%" copy /Y "%infile%" "%%outfile%"
+  if exist "%infile%" copy /Y "%infile%" "%outfile%"
   @call :funcendtest %0
 goto :eof
 
@@ -543,7 +545,7 @@ goto :eof
 :: Description: Delete a file if it exists
 :: Functions called: funcend funcbegin
   @call :funcbegin %0 "'%~1'"
-  if exist "%~1" del "%~1"
+  if exist "%~1" del /f /y "%~1"
   @call :funcend %0
 goto :eof
 
@@ -1115,7 +1117,7 @@ goto :eof
   set firstact=%action:~0,1%
   if "%t1%" == "%t2%" (
     @if defined info3 echo %xtestt% "%t1%" ==  "%t2%" are equal
-    call %multivar:'="%
+    %multivar:'="%
   ) else (
     @if defined info3 echo %xtestf% "%t1%" ==  "%t2%" are NOT equal
   )
@@ -1144,11 +1146,11 @@ goto :eof
   if not defined param2 call :funcend %0 "Error: missing action param2" "%funcendtext% %0 error2" & goto :eof
   call :multivarlist 2 6
   if exist "%testfile%" (
-    if defined info3 echo %xtestt% %nameext% does exist. %green%Action:%reset% %multivar:'="%
+    if defined info3 echo %xtestt% %yellow%%nameext% does exist. %green%Action:%cyan% %param2% %reset%
     %multivar:'="%
     rem %param2% %param3% %param4% %param5% %param6%     
   ) else (
-    if defined info3 echo %xtestf% %nameext% does not exist. %green%Action:%reset% none.
+    if defined info3 echo %xtestf% %green%%nameext% does not exist. %green%Action:%reset% none.
   )
   @call :funcend %0
 goto :eof
@@ -1198,7 +1200,7 @@ goto :eof
   set param8=%~8
   set param9=%~9
   call :multivarlist 4 9
-    if "%t1%" neq "%t2%" (
+  if "%t1%" neq "%t2%" (
     @if defined info3 echo %xtestt% "%t1%" ==  "%t2%" are not equal
     @if defined info4 echo %multivar:'="%
     %multivar:'="%
@@ -1216,7 +1218,7 @@ goto :eof
   if defined fatal goto :eof
   @call :funcbegin %0 "'%~1' '%~2' '%~3' '%~4' '%~5' '%~6'"
   set testfile=%~1
-  set action=%~2
+  set param2=%~2
   set param3=%~3
   set param4=%~4
   set param5=%~5
@@ -1224,25 +1226,16 @@ goto :eof
   set param7=%~7
   set param8=%~8
   set param9=%~9
-  if defined param3 set param3="%param3%"
-  if defined param4 set param3="%param4%"
-  if defined param5 set param3="%param5%"
-  if defined param6 set param3="%param6%"
-  if defined param7 set param3="%param7%"
-  if defined param8 set param3="%param8%"
-  if defined param9 set param3="%param9%"
   set filename=%~nx1
   call :inccount
   if not defined testfile call :funcend %0 "missing testfile parameter" & goto :eof
-  if not defined action call :funcend %0 "missing action parameter" & goto :eof
-  call :multivarlist 3 9
-  rem set firstact=%action:~0,1%
+  call :multivarlist 2 9
   if not exist "%testfile%" (
-    if defined info3 echo %xtestt% %testfile% does not exist. 
+    if defined info3 echo %xtestt% %yellowb%%filename% does not exist. Action:%cyan% %param2% %reset%
     if defined info4 echo %multivar:'="%
-    call %action% %multivar:'="%
+    %multivar:'="%
   ) else (
-    if defined info3 echo %orange%%xtestf% %filename% does exist. No action %action% taken.%reset%
+    if defined info3 echo %xtestf% %green%%filename% does exist. No action taken.%reset%
   )
   @call :funcend %0
 
