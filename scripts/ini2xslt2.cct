@@ -12,7 +12,9 @@ group(main)
 '[tools'                 >              store(nul) use(section)
 prec(newline) any(char)  >              set(start) '    <xsl:variable name="' dup
 '='                     >               d34 ' select=' d34 d39 
+'="'                    >               d34 ' select=' d34 d39 
 prec(char) nl           >               if(start) out(endvar) clear(start) endif dup back(1)
+'"' nl                  >               if(start) out(endvar) clear(start) endif dup back(1)
 nl nl                   >               ''
 '[active]'              >               store(nul) use(exclude) c This excludes this section
 endfile                 >               back(1) use(fileend)
