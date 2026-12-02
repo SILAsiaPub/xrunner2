@@ -2042,6 +2042,27 @@ goto :eof
   @call :funcend %0
 goto :eof
 
+:musescoreexport
+:: Description: Runs program Musescore to export a different schema defined by the out-extension parameter. [default: musicxml]
+:: Usage: call :xslt musescoreexport.xslt input.mscz [X:\outpath [out-extension]]]
+:: External program: https://musescore.org/en
+  if defined fatal goto :eof
+  @call :funcbegin %0 "'%~1' '%~2' '%~3' '%~4' %~5"
+  if not defined musescore echo %red% You must add: musescore=... to your variables or your xrun.ini file. & timeout 60 & exit /b 1
+  call :inccount
+  set infile=%~1
+  set outpath=%~2
+  set outext=%~3
+  set name=%~n1
+  set indrivepath=%~dp1
+  if not defined outpath set outpath=%indrivepath%
+  if not defined outext set outext=musicxml
+  call :outfile "%outpath%\%name%.%outext%" 
+  if defined info3 echo %cyan%"%musescore%" -o "%outfile%" "%infile%" %reset%
+  call "%musescore%" -o "%outfile%" "%infile%"
+  @call :funcendtest %0
+goto :eof
+
 
 :name
 :: Description: Returns a variable name containg just the name from the path.
@@ -3276,13 +3297,17 @@ goto :eof
   if not exist "%projectpath%\keyvalue.tsv" echo. > "%projectpath%\keyvalue.tsv"
   @if not defined xsltsetup (
     call "%ccw%" -u -b -q -n -t "%xrunnerpath%\scripts\proj-var.cct" -o "%projectpath%\tmp\proj-var.xml" "%projectpath%\project.txt"
+    if exist "%projectpath%\tmp\proj-var.xml" echo %green% Updated: proj-var.xml %reset%
     call "%ccw%" -u -b -q -n -t "%xrunnerpath%\scripts\keyvalue2xml.cct" -o "%projectpath%\tmp\keyvalue.xml" "%projectpath%\keyvalue.tsv"
+    if exist "%projectpath%\tmp\keyvalue.xml" echo %green% Updated: keyvalue.xml %reset%
     call "%ccw%" -u -b -q -n -t "%xrunnerpath%\scripts\lists2xml.cct" -o "%projectpath%\tmp\lists.xml" "%projectpath%\lists.tsv"
+    if exist "%projectpath%\tmp\lists.xml" echo %green% Updated: lists.xml %reset%
     call "%ccw%" -u -b -q -n -t "%xrunnerpath%\scripts\ini2xslt2.cct" -o "%projectpath%\scripts\xrun.xslt" "%xrunnerpath%\setup\xrun.ini"
+    if exist "%projectpath%\scripts\xrun.xslt" echo %green% Updated: xrun.xslt %reset%
     if not exist "%projectpath%\scripts\inc-*.xslt" copy "%xrunnerpath%\scripts\inc-*.xslt" "%projectpath%\scripts\"
     call "%java%" -jar "%saxon%" -o:"%projectpath%\scripts\project.xslt" "%projectpath%\tmp\proj-var.xml" "%xrunnerpath%\scripts\projectvariables-v3.xslt" projectpath=%projectpath% USERPROFILE="%USERPROFILE%"
+    if exist "%projectpath%\scripts\project.xslt" echo %green% Updated: project.xslt  %reset% & echo.
     set xsltsetup=done
-    if exist "%projectpath%\scripts\project.xslt" echo. & echo %green%Info: project.xslt updated.%reset% & echo.
     @call :funcend %0
   )
 goto :eof
